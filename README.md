@@ -4,7 +4,11 @@ Der Gegenleser der Spektron-Suite: liest einen Brandbericht (Word) und hält jed
 
 ![Vorschau](docs/vorschau.png)
 
-Aktuelle Version: **1.0.5** (steht oben neben dem Namen). Plan und Entscheidungen: Project-Doc `claude/gegenleser-plan.md` (Arbeitstitel „Gegenleser“).
+Aktuelle Version: **1.0.6** (steht oben neben dem Namen). Plan und Entscheidungen: Project-Doc `claude/gegenleser-plan.md` (Arbeitstitel „Gegenleser“).
+
+## Neu in 1.0.6 (30.11.2026, Handbuch-Link)
+
+- **„📘 Handbuch ↗“** oben rechts neben „💬 Rückmeldung ↗“: öffnet im Handbuch (AidKit) das Kapitel „LektorKit Schritt für Schritt“ (`../aidkit/#app-lektorkit`) im Fenster `aidkit`. Sonst unverändert. Prüfung m prüft Text, Adresse, Fenster und `rel`.
 
 ## Neu in 1.0.5 (30.11.2026, Sweep)
 
