@@ -139,7 +139,7 @@ dialog input{font:inherit;min-height:40px;border-radius:8px;border:1px solid var
   <b>Wer bestätigt?</b>
   <p class="klein">„Ist so gewollt“ wird mit deinem Kürzel und dem Datum im Projektordner vermerkt.</p>
   <label>Dein Kürzel<select id="selKuerzel"></select><input id="txtKuerzel" placeholder="z. B. Dr.Ka" maxlength="12" class="versteckt"></label>
-  <div class="knoepfe"><button value="ok" class="haupt">Vermerken</button><button value="abbrechen">Abbrechen</button></div>
+  <div class="knoepfe"><button value="ok" class="haupt">Vermerken</button><button value="abbrechen" formnovalidate>Abbrechen</button></div>
  </form>
 </dialog>
 
@@ -1016,7 +1016,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = api;
 'use strict';
 const A = root.ArchivAuswertung, R = root.LektorRegeln;
 const tidy = A.tidy;
-const VERSION = '1.0.4';
+const VERSION = '1.0.5';
 
 /* ---------- Word lesen ---------- */
 /** Text eines Absatzes (auch in Tabellenzellen): Läufe in Dokumentreihenfolge; Tab, Zeilenumbruch, geschützter Bindestrich (BerichtKit
@@ -1374,7 +1374,9 @@ function analysieren(doc, d){
     beleg.push(['ResultKit', d.quelle === 'resultkit' ? `übernommen${d.uebernommen ? ' am ' + deDatum(String(d.uebernommen).slice(0, 10)) : ''}, Übernahme aktuell` : d.ergebnisseDa ? 'Übernahme nicht aktuell – Wert aus der XML im Ordner' : 'nichts übernommen – Wert aus der XML im Ordner']);
     const unt = (d.unterschiede || []).find(x => x.probe === label && x.p === m.p); if (unt) beleg.push(['Achtung', `in ResultKit steht noch „${unt.resultkit.roh}“ (${unt.resultkit.bericht})`]);
     return neu(seg, von, bis, 'wert', { probe: label, param: p, status: v.status, titel: `${titelW} · ${name} · P${n}`, beleg, notiz: v.notiz, gerundet: v.gerundet,
-      befund: v.status === 'abweicht' ? `${name} an P${n}: im Text ${titelW}, im Prüfbericht ${m.roh} ${m.u}` : '', pdf: m.pdfName || '' });
+      befund: v.status === 'abweicht' ? `${name} an P${n}: im Text ${titelW}, im Prüfbericht ${m.roh} ${m.u}` : '',
+      // Wert aus der XML: die PDF desselben Prüfberichts (Sweep 1.0.5 – sonst fehlte „Prüfbericht öffnen“ genau an den Werten)
+      pdf: m.pdfName || ((d.berichte || []).find(b => b.pdf && A.norm(b.code) === A.norm(m.bericht)) || {}).pdf || '' });
   };
 
   /* --- Anlagenliste (im Bericht selbst) --- */
@@ -1763,6 +1765,7 @@ async function kuerzelHolen(){
   const sel = $('selKuerzel'), txt = $('txtKuerzel');
   sel.innerHTML = personen.map(p => `<option value="${esc(p.ordnerKuerzel)}">${esc(p.ordnerKuerzel)} – ${esc(p.name || '')}</option>`).join('');
   sel.classList.toggle('versteckt', !personen.length); txt.classList.toggle('versteckt', !!personen.length);
+  txt.required = !personen.length;   // leeres Kürzel: „Vermerken“ sagt, was fehlt, statt still nichts zu tun (Sweep 1.0.5)
   const dlg = $('dlgKuerzel'); dlg.returnValue = '';
   return new Promise(ok => { dlg.onclose = () => { const k = dlg.returnValue === 'ok' ? tidy(personen.length ? sel.value : txt.value) : '';
     if (k) try{ localStorage.setItem('lektorkit-kuerzel', k); }catch(e){} ok(k); }; dlg.showModal(); });
@@ -1819,6 +1822,9 @@ async function oeffnen(dir, archiv, wunsch){
   $('projektKopf').innerHTML = `<b>${esc(dir.name)}</b><span>${esc([pj.schadennummer ? 'Schaden-Nr. ' + tidy(pj.schadennummer).replace(/\n/g, ', ') : '', pj.zustaendig && pj.zustaendig.kuerzel ? 'Zuständig: ' + pj.zustaendig.kuerzel : ''].filter(Boolean).join(' · '))}</span>`;
   const sel = $('selBericht');
   sel.innerHTML = S.daten.mitteilungen.map((x, i) => `<option value="${i}">${esc(x.name)}</option>`).join('') || '<option value="">– keine Word-Datei in „Mitteilungen“ –</option>';
+  // Sweep 1.0.5: ohne Bericht kein (wirkungsloser) „Gegenlesen“; „Projektordner öffnen …“ tritt hinter den nächsten Schritt zurück
+  $('btnLesen').disabled = !S.daten.mitteilungen.length;
+  $('btnProjekt').classList.remove('haupt'); $('btnProjekt').textContent = 'Anderen Projektordner öffnen …';
   let gefunden = false;
   if (wunsch){ const i = S.daten.mitteilungen.findIndex(x => gleichName('Mitteilungen/' + x.name, wunsch) || gleichName(x.name, wunsch)); if (i >= 0){ sel.value = String(i); gefunden = true; } }
   $('berichtWahl').classList.remove('versteckt'); $('btnFreigeben').classList.add('versteckt');
@@ -2019,6 +2025,8 @@ async function sprung(){
   b.onclick = async () => { if (await recht(archiv, true)) weiter(); };
 }
 sprung();
+// Zweites „Gegenlesen (LektorKit) ↗“ aus BerichtKit landet im selben Fenster und ändert nur das „#…“ – ohne das blieb der alte Bericht stehen (Sweep 1.0.5)
+window.addEventListener('hashchange', sprung);
 
 /* Für die Prüfungen (tests/lektorkit-check.cjs): dieselben Wege wie die Knöpfe, ohne Dateidialog. */
 window.LektorKitTest = { heute, oeffnen, lesen, zustand: () => S, warteAndere: async () => { while (S.andereStatus === 'laeuft') await new Promise(r => setTimeout(r, 20)); } };

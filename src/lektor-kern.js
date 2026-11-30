@@ -12,7 +12,7 @@
 'use strict';
 const A = root.ArchivAuswertung, R = root.LektorRegeln;
 const tidy = A.tidy;
-const VERSION = '1.0.4';
+const VERSION = '1.0.5';
 
 /* ---------- Word lesen ---------- */
 /** Text eines Absatzes (auch in Tabellenzellen): Läufe in Dokumentreihenfolge; Tab, Zeilenumbruch, geschützter Bindestrich (BerichtKit
@@ -370,7 +370,9 @@ function analysieren(doc, d){
     beleg.push(['ResultKit', d.quelle === 'resultkit' ? `übernommen${d.uebernommen ? ' am ' + deDatum(String(d.uebernommen).slice(0, 10)) : ''}, Übernahme aktuell` : d.ergebnisseDa ? 'Übernahme nicht aktuell – Wert aus der XML im Ordner' : 'nichts übernommen – Wert aus der XML im Ordner']);
     const unt = (d.unterschiede || []).find(x => x.probe === label && x.p === m.p); if (unt) beleg.push(['Achtung', `in ResultKit steht noch „${unt.resultkit.roh}“ (${unt.resultkit.bericht})`]);
     return neu(seg, von, bis, 'wert', { probe: label, param: p, status: v.status, titel: `${titelW} · ${name} · P${n}`, beleg, notiz: v.notiz, gerundet: v.gerundet,
-      befund: v.status === 'abweicht' ? `${name} an P${n}: im Text ${titelW}, im Prüfbericht ${m.roh} ${m.u}` : '', pdf: m.pdfName || '' });
+      befund: v.status === 'abweicht' ? `${name} an P${n}: im Text ${titelW}, im Prüfbericht ${m.roh} ${m.u}` : '',
+      // Wert aus der XML: die PDF desselben Prüfberichts (Sweep 1.0.5 – sonst fehlte „Prüfbericht öffnen“ genau an den Werten)
+      pdf: m.pdfName || ((d.berichte || []).find(b => b.pdf && A.norm(b.code) === A.norm(m.bericht)) || {}).pdf || '' });
   };
 
   /* --- Anlagenliste (im Bericht selbst) --- */
