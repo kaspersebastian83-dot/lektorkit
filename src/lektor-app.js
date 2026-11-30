@@ -137,6 +137,7 @@ async function kuerzelHolen(){
   const sel = $('selKuerzel'), txt = $('txtKuerzel');
   sel.innerHTML = personen.map(p => `<option value="${esc(p.ordnerKuerzel)}">${esc(p.ordnerKuerzel)} – ${esc(p.name || '')}</option>`).join('');
   sel.classList.toggle('versteckt', !personen.length); txt.classList.toggle('versteckt', !!personen.length);
+  txt.required = !personen.length;   // leeres Kürzel: „Vermerken“ sagt, was fehlt, statt still nichts zu tun (Sweep 1.0.5)
   const dlg = $('dlgKuerzel'); dlg.returnValue = '';
   return new Promise(ok => { dlg.onclose = () => { const k = dlg.returnValue === 'ok' ? tidy(personen.length ? sel.value : txt.value) : '';
     if (k) try{ localStorage.setItem('lektorkit-kuerzel', k); }catch(e){} ok(k); }; dlg.showModal(); });
@@ -193,6 +194,9 @@ async function oeffnen(dir, archiv, wunsch){
   $('projektKopf').innerHTML = `<b>${esc(dir.name)}</b><span>${esc([pj.schadennummer ? 'Schaden-Nr. ' + tidy(pj.schadennummer).replace(/\n/g, ', ') : '', pj.zustaendig && pj.zustaendig.kuerzel ? 'Zuständig: ' + pj.zustaendig.kuerzel : ''].filter(Boolean).join(' · '))}</span>`;
   const sel = $('selBericht');
   sel.innerHTML = S.daten.mitteilungen.map((x, i) => `<option value="${i}">${esc(x.name)}</option>`).join('') || '<option value="">– keine Word-Datei in „Mitteilungen“ –</option>';
+  // Sweep 1.0.5: ohne Bericht kein (wirkungsloser) „Gegenlesen“; „Projektordner öffnen …“ tritt hinter den nächsten Schritt zurück
+  $('btnLesen').disabled = !S.daten.mitteilungen.length;
+  $('btnProjekt').classList.remove('haupt'); $('btnProjekt').textContent = 'Anderen Projektordner öffnen …';
   let gefunden = false;
   if (wunsch){ const i = S.daten.mitteilungen.findIndex(x => gleichName('Mitteilungen/' + x.name, wunsch) || gleichName(x.name, wunsch)); if (i >= 0){ sel.value = String(i); gefunden = true; } }
   $('berichtWahl').classList.remove('versteckt'); $('btnFreigeben').classList.add('versteckt');
@@ -393,6 +397,8 @@ async function sprung(){
   b.onclick = async () => { if (await recht(archiv, true)) weiter(); };
 }
 sprung();
+// Zweites „Gegenlesen (LektorKit) ↗“ aus BerichtKit landet im selben Fenster und ändert nur das „#…“ – ohne das blieb der alte Bericht stehen (Sweep 1.0.5)
+window.addEventListener('hashchange', sprung);
 
 /* Für die Prüfungen (tests/lektorkit-check.cjs): dieselben Wege wie die Knöpfe, ohne Dateidialog. */
 window.LektorKitTest = { heute, oeffnen, lesen, zustand: () => S, warteAndere: async () => { while (S.andereStatus === 'laeuft') await new Promise(r => setTimeout(r, 20)); } };

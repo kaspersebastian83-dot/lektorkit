@@ -4,7 +4,15 @@ Der Gegenleser der Spektron-Suite: liest einen Brandbericht (Word) und hält jed
 
 ![Vorschau](docs/vorschau.png)
 
-Aktuelle Version: **1.0.4** (steht oben neben dem Namen). Plan und Entscheidungen: Project-Doc `claude/gegenleser-plan.md` (Arbeitstitel „Gegenleser“).
+Aktuelle Version: **1.0.5** (steht oben neben dem Namen). Plan und Entscheidungen: Project-Doc `claude/gegenleser-plan.md` (Arbeitstitel „Gegenleser“).
+
+## Neu in 1.0.5 (30.11.2026, Sweep)
+
+- **Zweites „Gegenlesen“ aus BerichtKit:** Öffnet man aus BerichtKit einen weiteren Bericht, landet er im schon offenen LektorKit-Fenster – bisher blieb dort der alte Bericht stehen. Jetzt liest LektorKit den neuen.
+- **„Prüfbericht öffnen“ auch an den Werten:** Kam ein Wert aus der XML im Ordner (der Normalfall), fehlte der Knopf im Beleg. Jetzt öffnet er die PDF desselben Prüfberichts.
+- **Projekt ohne Word-Datei in „Mitteilungen“:** „Gegenlesen“ ist dann ausgegraut statt beim Klick nichts zu tun.
+- **Nach dem Öffnen eines Projekts** ist „Gegenlesen“ der eine blaue Knopf; der Ordnerknopf heißt „Anderen Projektordner öffnen …“.
+- **„Wer bestätigt?“ ohne Mitarbeiterliste:** „Vermerken“ mit leerem Kürzel sagt jetzt, dass das Feld fehlt, statt still nichts zu tun.
 
 ## Neu in 1.0.4 (26.11.2026, Brandgeruch-Tabelle)
 
